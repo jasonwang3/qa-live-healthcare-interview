@@ -173,6 +173,7 @@ import {
   PlusOutlined
 } from '@ant-design/icons-vue';
 import { store, Doctor } from '../store';
+import { fetchDoctorByUsername } from '../api/doctor';
 
 const route = useRoute();
 
@@ -209,14 +210,30 @@ const availableDoctors = computed(() => {
     : store.getActiveDoctors();
 });
 
-onMounted(() => {
+onMounted(async () => {
   const doctorUsername = route.params.doctorUsername as string;
-  if (doctorUsername) {
-    const doctor = store.getDoctorByUsername(doctorUsername);
-    if (doctor && doctor.isActive) {
-      selectedDoctor.value = doctor;
-      questionForm.doctorId = doctor.id;
+  if (!doctorUsername) return;
+  let doctor = store.getDoctorByUsername(doctorUsername);
+  if (!doctor) {
+    const fromApi = await fetchDoctorByUsername(doctorUsername);
+    if (fromApi) {
+      doctor = {
+        id: fromApi.id,
+        username: fromApi.username,
+        name: fromApi.name,
+        title: fromApi.title,
+        department: fromApi.department,
+        avatar: fromApi.avatar ?? '',
+        experience: fromApi.experience ?? '',
+        specialties: fromApi.specialties ?? [],
+        isActive: fromApi.isActive,
+      };
+      store.setDoctors([...store.state.doctors, doctor]);
     }
+  }
+  if (doctor && doctor.isActive) {
+    selectedDoctor.value = doctor;
+    questionForm.doctorId = doctor.id;
   }
 });
 

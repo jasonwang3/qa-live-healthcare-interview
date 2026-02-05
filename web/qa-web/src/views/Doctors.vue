@@ -6,7 +6,20 @@
     </div>
 
     <div class="doctors-container">
-      <div class="doctors-grid">
+      <a-spin v-if="store.state.doctorsLoading" size="large" class="doctors-loading" />
+
+      <a-result
+        v-else-if="store.state.doctorsLoadError"
+        status="error"
+        title="加载失败"
+        sub-title="无法加载医生列表，请稍后重试或联系客服。"
+      >
+        <template #extra>
+          <a-button type="primary" @click="retryLoad">重新加载</a-button>
+        </template>
+      </a-result>
+
+      <div v-else class="doctors-grid">
         <a-card
           v-for="doctor in allDoctors"
           :key="doctor.id"
@@ -51,6 +64,7 @@
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { store, Doctor } from '../store';
+import { fetchDoctors } from '../api/doctor';
 
 const router = useRouter();
 
@@ -59,6 +73,31 @@ const allDoctors = computed(() => store.state.doctors);
 const goToConsultation = (doctor: Doctor) => {
   router.push(`/consultation/${doctor.username}`);
 };
+
+async function retryLoad() {
+  store.setDoctorsLoadError(null);
+  store.setDoctorsLoading(true);
+  try {
+    const list = await fetchDoctors();
+    store.setDoctors(
+      list.map((d) => ({
+        id: d.id,
+        username: d.username,
+        name: d.name,
+        title: d.title,
+        department: d.department,
+        avatar: d.avatar ?? '',
+        experience: d.experience ?? '',
+        specialties: d.specialties ?? [],
+        isActive: d.isActive,
+      }))
+    );
+  } catch (e) {
+    store.setDoctorsLoadError(e instanceof Error ? e.message : '加载医生列表失败');
+  } finally {
+    store.setDoctorsLoading(false);
+  }
+}
 </script>
 
 <style scoped>
@@ -92,6 +131,14 @@ const goToConsultation = (doctor: Doctor) => {
   max-width: 1200px;
   margin: 0 auto;
   padding: 48px 24px;
+  position: relative;
+  min-height: 200px;
+}
+
+.doctors-loading {
+  display: block;
+  padding: 48px;
+  text-align: center;
 }
 
 .doctors-grid {

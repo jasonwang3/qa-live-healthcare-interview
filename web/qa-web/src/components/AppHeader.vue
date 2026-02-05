@@ -23,22 +23,46 @@
           关于
         </a-menu-item>
       </a-menu>
-      <a-button type="primary" class="login-btn" @click="navigateTo('/doctor/login')">
-        <UserOutlined />
-        医生登录
-      </a-button>
+      <div class="header-actions">
+        <a-dropdown v-model:open="langOpen" trigger="click" placement="bottomRight">
+          <button type="button" class="lang-trigger" aria-label="Switch language">
+            <GlobalOutlined class="lang-icon" />
+            <span class="lang-label">{{ currentLangLabel }}</span>
+            <DownOutlined class="lang-chevron" />
+          </button>
+          <template #overlay>
+            <a-menu :selected-keys="[store.state.homeLocale]" @click="onLangMenuClick">
+              <a-menu-item key="zh-CN">中文</a-menu-item>
+              <a-menu-item key="en">English</a-menu-item>
+            </a-menu>
+          </template>
+        </a-dropdown>
+        <a-button type="primary" class="login-btn" @click="navigateTo('/doctor/login')">
+          <UserOutlined />
+          医生登录
+        </a-button>
+      </div>
     </div>
   </a-layout-header>
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import { ref, computed, watch } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
-import { HomeOutlined, MessageOutlined, TeamOutlined, InfoCircleOutlined, UserOutlined } from '@ant-design/icons-vue';
+import { HomeOutlined, MessageOutlined, TeamOutlined, InfoCircleOutlined, UserOutlined, GlobalOutlined, DownOutlined } from '@ant-design/icons-vue';
+import { store } from '../store';
+import type { HomeLocale } from '../store';
 
 const router = useRouter();
 const route = useRoute();
 const selectedKeys = ref<string[]>(['home']);
+const langOpen = ref(false);
+const currentLangLabel = computed(() => (store.state.homeLocale === 'zh-CN' ? '中文' : 'English'));
+
+function onLangMenuClick(e: { key: string }) {
+  store.setHomeLocale(e.key as HomeLocale);
+  langOpen.value = false;
+}
 
 watch(() => route.path, (newPath) => {
   if (newPath === '/') {
@@ -106,6 +130,39 @@ const navigateTo = (path: string) => {
   border: none;
   margin: 0 40px;
   line-height: 64px;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.lang-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  background: transparent;
+  color: #333;
+  border: none;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.lang-trigger:hover {
+  color: #1890ff;
+}
+
+.lang-icon {
+  font-size: 16px;
+}
+
+.lang-chevron {
+  font-size: 10px;
+  opacity: 0.75;
 }
 
 .login-btn {
