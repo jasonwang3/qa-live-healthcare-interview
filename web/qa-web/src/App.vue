@@ -1,7 +1,36 @@
 <script setup lang="ts">
+import { onMounted } from 'vue';
 import { RouterView } from 'vue-router';
 import AppHeader from './components/AppHeader.vue';
 import AppFooter from './components/AppFooter.vue';
+import { fetchDoctors } from './api/doctor';
+import { store } from './store';
+
+onMounted(async () => {
+  if (store.state.doctors.length > 0) return;
+  store.setDoctorsLoading(true);
+  store.setDoctorsLoadError(null);
+  try {
+    const list = await fetchDoctors();
+    store.setDoctors(
+      list.map((d) => ({
+        id: d.id,
+        username: d.username,
+        name: d.name,
+        title: d.title,
+        department: d.department,
+        avatar: d.avatar ?? '',
+        experience: d.experience ?? '',
+        specialties: d.specialties ?? [],
+        isActive: d.isActive,
+      }))
+    );
+  } catch (e) {
+    store.setDoctorsLoadError(e instanceof Error ? e.message : '加载医生列表失败');
+  } finally {
+    store.setDoctorsLoading(false);
+  }
+});
 </script>
 
 <template>

@@ -1,12 +1,12 @@
 import { reactive } from 'vue';
-import doctorData from '../data/doctor-user-list.json';
 import patientData from '../data/patient-user.json';
 import questionData from '../data/question-list.json';
 
+/** 医生（列表来自后端 API 时无 password） */
 export interface Doctor {
   id: string;
   username: string;
-  password: string;
+  password?: string;
   name: string;
   title: string;
   department: string;
@@ -37,20 +37,30 @@ export interface Question {
   answerTime: string | null;
 }
 
+/** 首页语言（仅首页内容随此切换） */
+export type HomeLocale = 'zh-CN' | 'en';
+
 interface State {
   doctors: Doctor[];
   patients: Patient[];
   questions: Question[];
   currentDoctor: Doctor | null;
   currentPatient: Patient | null;
+  doctorsLoading: boolean;
+  doctorsLoadError: string | null;
+  /** 首页语言 */
+  homeLocale: HomeLocale;
 }
 
 const state = reactive<State>({
-  doctors: doctorData as Doctor[],
+  doctors: [],
   patients: patientData as Patient[],
   questions: questionData as Question[],
   currentDoctor: null,
   currentPatient: null,
+  doctorsLoading: false,
+  doctorsLoadError: null,
+  homeLocale: 'zh-CN',
 });
 
 export const store = {
@@ -154,5 +164,21 @@ export const store = {
       activeSessions,
       totalSessions,
     };
+  },
+
+  setDoctors(doctors: Doctor[]) {
+    state.doctors = doctors;
+  },
+
+  setDoctorsLoading(loading: boolean) {
+    state.doctorsLoading = loading;
+  },
+
+  setDoctorsLoadError(error: string | null) {
+    state.doctorsLoadError = error;
+  },
+
+  setHomeLocale(locale: HomeLocale) {
+    state.homeLocale = locale;
   },
 };

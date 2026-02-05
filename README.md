@@ -32,3 +32,19 @@ Fork当前项目到你自己的github账号，并在自己的账号下完成以�
 完成以上代码编写过程后，请联系我并演示你的 AI Coding 编码过程，演示过程中需要你从main分支拉取新的分支，基于新的分支输入提示词，重现整个 编码/测试/文档 的生成过程。
 
 面试时间要求：面试者需要在2天内完成以上面试流程。
+
+---
+
+## 完成情况说明（交付清单）
+
+以下为针对上述 **技术要求** 的完成情况，便于评审核对。
+
+| 类别 | 要求 | 对应交付 |
+|------|------|----------|
+| **编码** | 首页中英文切换，语言资源在 `web/qa-web/src/locales` | `web/qa-web/src/locales/zh-CN.ts`、`en.ts`；语言切换在顶栏（医生登录左侧），仅首页文案随语言切换 |
+| **编码** | 医生数据 MySQL：docker-compose + phpMyAdmin | 根目录 `docker-compose.yml`，`docker/mysql-init/01-init.sql`，`start-docker.sh` |
+| **编码** | qa-service-user 医生列表 API | `server/qa-service-user` 中 Controller/Service/DAO、统一返回格式、医生 CRUD 与列表接口 |
+| **编码** | 前后端联调 | 前端 `web/qa-web` 通过可配置 `VITE_API_BASE_URL` 调用后端，医生团队页从接口拉取列表 |
+| **测试** | curl 测试脚本 | `scripts/api-test-doctors.sh` |
+| **测试** | API 测试执行说明 | 根目录 `API_TEST.md` |
+| **文档** | qa-service-user 所有 API 及测试说明 | `docs/api.md`（含统一返回格式、错误码、各接口说明及测试执行引用） |

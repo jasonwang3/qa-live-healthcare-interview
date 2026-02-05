@@ -1,0 +1,44 @@
+# MySQL + phpMyAdmin，供 qa-service-user 使用
+# 启动: docker compose up -d
+# phpMyAdmin: http://localhost:8081  登录用户 qa_user / qa_user_pwd 或 root / root
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: qa-mysql
+    environment:
+      MYSQL_DATABASE: qa_user
+      MYSQL_USER: qa_user
+      MYSQL_PASSWORD: qa_user_pwd
+      MYSQL_ROOT_PASSWORD: root
+      # 容器内使用 UTF-8，保证 init 脚本和客户端连接正确解析中文
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./docker/mysql-init:/docker-entrypoint-initdb.d
+    command:
+      - --default-authentication-plugin=mysql_native_password
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --skip-character-set-client-handshake
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: qa-phpmyadmin
+    environment:
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+      PMA_USER: qa_user
+      PMA_PASSWORD: qa_user_pwd
+    ports:
+      - "8081:80"
+    depends_on:
+      mysql:
+        condition: service_healthy
